@@ -1,0 +1,55 @@
+/* src/styles/mypage.css */
+@layer components {
+  /* 전용 레이아웃 여백 */
+  .mp-area-px {
+    @apply px-[100px]; /* 기존 padding: 0 100px 대응 */
+  }
+
+  /* 프로필 카드 (그림자 및 라운드) */
+  .mp-profile-card {
+    @apply w-full h-full box-border p-[25px_30px] rounded-[20px];
+    background: #f2f3f5;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  /* 마이페이지 전용 버튼 */
+  .mp-mypage-btn {
+    @apply p-[20px_30px] rounded-[15px] border-none cursor-pointer
+           hover:bg-gray-300 transition-colors text-[12px] font-bold;
+    background: #ddd;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  /* 모달 오버레이 및 박스 */
+  .mp-modal-overlay {
+    @apply fixed inset-0 bg-black/40 flex justify-center items-center z-[9999];
+    background: rgba(0,0,0,0.4);
+  }
+  
+  .mp-modal-box {
+    @apply bg-white rounded-mp-md shadow-mp-modal p-[25px_30px] overflow-hidden;
+    width: 480px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+  }
+
+}
+
+@layer utilities {
+
+  .bg-mp-gray-btn {
+    @apply bg-gray-200; /* 너가 원하는 색이면 bg-gray-200 대신 커스텀 색으로 변경 가능 */
+  }
+
+  .rounded-mp-md {
+    border-radius: 20px; /* 너가 원하는 값으로 */
+  }
+
+  .shadow-mp-modal {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12); /* 원하는 값 */
+  }
+
+  .shadow-mp-card {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+}

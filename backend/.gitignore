@@ -1,0 +1,111 @@
+###########################################################
+### 1. Java / Maven 기본
+###########################################################
+/target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+replay_pid*
+
+###########################################################
+### 2. IntelliJ / Eclipse 설정파일
+###########################################################
+# IntelliJ
+# 필요한 설정만 제외
+.idea/
+.idea/workspace.xml
+.idea/shelf/
+.idea/dataSources/
+.idea/dataSources.local.xml
+.idea/httpRequests/
+
+# 모듈 파일은 제외
+*.iml
+
+# Eclipse
+.classpath
+.project
+.settings/
+.factorypath
+.metadata/
+
+# STS(Spring Tool Suite)
+.springBeans
+
+###########################################################
+### 3. OS / 공통 파일
+###########################################################
+.DS_Store
+Thumbs.db
+
+###########################################################
+### 4. WebApp / 업로드 폴더
+###########################################################
+upload/
+uploads/
+files/
+file/
+profile/
+resources/upload/
+resources/static/upload/
+
+###########################################################
+### 5. Spring Boot 환경파일
+###########################################################
+application.properties
+application.yml
+application-*.properties
+application-*.yml
+
+!application-example.properties
+!application-example.yml
+
+###########################################################
+### 6. Front-end (Vue/React)
+###########################################################
+node_modules/
+dist/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+package-lock.json
+
+###########################################################
+### 7. 로그/임시 폴더
+###########################################################
+log/
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+*~
+
+###########################################################
+### 8. SVN 과거 흔적
+###########################################################
+.svn/
+
+###########################################################
+### 9. 워크스페이스 불필요 경로
+###########################################################
+egov/
+egov/workspace/
+.claude/
+.claudeignore/
+
+###########################################################
+### 0. IntelliJ 자동 생성 폴더 (가장 중요)
+###########################################################
+### IntelliJ Build Output
+out/
+out/artifacts/
+build/
+target/
+
+# Custom ignores for project
+.claudeignore
+src/main/webapp/web2/

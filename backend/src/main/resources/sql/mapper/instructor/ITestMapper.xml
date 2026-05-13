@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.happyjob.study.domain.instructor.dao.ITestDAO" >
+
+    <!-- 1) 시험 정보 등록 -->
+  <insert id="insertTestSchedule" parameterType="kr.happyjob.study.domain.instructor.model.RegTestDTO">
+    INSERT INTO test_schedule (course_id, period, date, status, title)
+    VALUES (
+             #{courseId},
+             #{period},
+             IFNULL(#{date}, NOW()), #{status},
+             #{title}
+           )
+  </insert>
+
+    <!-- 2) 시험 문제 등록 -->
+    <insert id="registerExam">
+        INSERT INTO test_detail(
+            question_no,
+            course_id,
+            period,
+            content,
+            option1,
+            option2,
+            option3,
+            option4,
+            answer,
+            score,
+            comment
+        )   VALUES
+           <foreach collection="list" item="item" separator=",">
+            (
+            #{item.questionNo},
+            #{item.courseId},
+            #{item.period},
+            #{item.content},
+            #{item.option1},
+            #{item.option2},
+            #{item.option3},
+            #{item.option4},
+            #{item.answer},
+            #{item.score},
+            #{item.comment})
+           </foreach>
+    </insert>
+
+    <!-- 3) 강사별 시험목록 불러오기 -->
+  <select id="getTestList" parameterType="map" resultType="kr.happyjob.study.domain.instructor.model.ITestListDTO">
+    SELECT
+    ts.title,
+    ts.course_id AS courseId,
+    ts.period,
+    ts.status,
+    IFNULL(ts.date, '-') AS date,
+    c.title AS courseName
+    FROM test_schedule ts
+    INNER JOIN course c ON ts.course_id = c.course_id
+    WHERE (c.professor = #{loginId} OR c.sub_prof = #{loginId})
+    <if test="course != null and course != ''">
+      AND ts.course_id = #{course}
+    </if>
+    GROUP BY
+    ts.title,
+    ts.course_id,
+    ts.period,
+    ts.status,
+    ts.date,
+    c.title
+    ORDER BY ts.date DESC, ts.course_id DESC, ts.period DESC
+    LIMIT #{pageSize} OFFSET #{pageIndex}
+  </select>
+
+
+    <!-- 4) 시험 목록 count (페이징용) -->
+    <select id="getTestTotalCount" resultType="int">
+        SELECT COUNT(*)
+        FROM test_schedule ts
+        INNER JOIN student_course sc ON sc.course_id = ts.course_id
+        INNER JOIN tb_userinfo u ON sc.loginID = u.loginID
+        INNER JOIN course c ON ts.course_id = c.course_id
+        WHERE (c.professor = #{loginId} OR c.sub_prof = #{loginId})
+        <if test="course != null and course != ''">
+            AND ts.course_id = #{course}
+        </if>
+    </select>
+
+    <!-- 5) 과정목록 불러오기 -->
+    <select id="getCourseList"  resultType="kr.happyjob.study.domain.instructor.model.ITestCourseListDTO">
+        SELECT
+            course_id,
+            title
+        FROM course c
+        WHERE professor = #{loginId}
+            OR sub_prof = #{loginId}
+        ORDER BY 1,2
+    </select>
+
+    <!-- 6) 학생별 시험점수 계산 -->
+    <select id="computeScore" parameterType="map" resultType="int">
+        SELECT
+            COALESCE(SUM(t.score), 0)
+        FROM
+            test_detail t
+                JOIN student_test_answer a
+                     ON t.course_id = a.course_id
+                         AND t.period = a.period
+                         AND t.question_no = a.question_no
+        WHERE
+            a.loginID = #{studentId}
+          AND t.course_id = #{courseId}
+          AND t.period = #{period}
+          AND t.answer = a.student_answer
+    </select>
+
+    <!-- 7) 수강생별 시험 상세 결과 조회 -->
+    <select id="getTestResult" parameterType="map"
+            resultType="kr.happyjob.study.domain.instructor.model.TestDetailVO">
+        SELECT
+            t.course_id AS courseId,
+            t.period,
+            ts.title,
+            a.loginID AS studentId,
+            u.name AS studentName,
+            t.question_no AS questionNo,
+            t.content,
+            t.option1,
+            t.option2,
+            t.option3,
+            t.option4,
+            t.answer AS correctAnswer,
+            a.student_answer AS studentAnswer,
+            t.comment,
+            (CASE
+                 WHEN t.answer = a.student_answer THEN t.score ELSE 0
+                END) AS earnedScore
+        FROM test_detail t
+                 JOIN test_schedule ts ON t.course_id = ts.course_id AND t.period = ts.period
+                 LEFT JOIN student_test_answer a
+                           ON t.course_id = a.course_id
+                               AND t.period = a.period
+                               AND t.question_no = a.question_no
+                               AND a.loginID = #{studentId}
+                 JOIN tb_userinfo u ON (a.loginID = u.loginID)
+        WHERE t.course_id = #{courseId}
+          AND t.period = #{period}
+        ORDER BY t.question_no
+    </select>
+
+    <!-- 8) 존재하는 강의코드인지 체크 -->
+    <select id="existsCourse" resultType="int">
+        SELECT COUNT(*)
+        FROM course c
+        WHERE c.course_id = #{courseId}
+    </select>
+
+    <!-- 9) 해당 강의의 담당교수인지 체크 -->
+    <select id="hasInstructorAuth" resultType="int">
+        SELECT COUNT(*)
+        FROM course c
+        WHERE c.course_id = #{courseId}
+          AND c.professor = #{loginId}
+    </select>
+
+    <!-- 10) 중복된 시험등록인지 체크 -->
+    <select id="existsTestSchedule" resultType="int">
+        SELECT COUNT(*)
+        FROM test_schedule ts
+        WHERE ts.course_id = #{courseId}
+          AND ts.period = #{period}
+    </select>
+
+
+  <delete id="deleteTestDetails" parameterType="map">
+    DELETE FROM test_detail
+    WHERE course_id = #{courseId} AND period = #{period}
+  </delete>
+
+  <delete id="deleteTestSchedule" parameterType="map">
+    DELETE FROM test_schedule
+    WHERE course_id = #{courseId} AND period = #{period}
+  </delete>
+
+  <insert id="insertTestDetail" parameterType="kr.happyjob.study.domain.instructor.model.TestDetailVO">
+    INSERT INTO test_detail (
+      question_no, period, course_id, content,
+      option1, option2, option3, option4, answer, score
+    ) VALUES (
+               #{questionNo}, #{period}, #{courseId}, #{content},
+               #{option1}, #{option2}, #{option3}, #{option4}, #{answer}, #{score}
+             )
+  </insert>
+
+  <select id="getStudentSubmissionList" resultType="map">
+    SELECT
+      ui.loginID as studentId,
+      ui.name as studentName,
+      sc.course_id as courseId,
+      #{period} as period,
+      (SELECT IFNULL(SUM(td.score), 0)
+       FROM student_test_answer sta
+              JOIN test_detail td ON sta.course_id = td.course_id
+         AND sta.period = td.period
+         AND sta.question_no = td.question_no
+       WHERE sta.loginID = ui.loginID
+         AND sta.course_id = sc.course_id
+         AND sta.period = #{period}
+         AND sta.student_answer = td.answer
+      ) as earnedScore,
+      IF((SELECT COUNT(*)
+          FROM student_test_answer
+          WHERE loginID = ui.loginID
+            AND course_id = sc.course_id
+            AND period = #{period}) > 0, 'Y', 'N') as isSubmitted
+    FROM tb_userinfo ui
+           JOIN student_course sc ON ui.loginID = sc.loginID
+    WHERE sc.course_id = #{couredddseId}
+      AND sc.stu_cou_sta_code = 0  /* 수강 중인 학생만 조회 */
+  </select>
+</mapper>

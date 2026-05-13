@@ -1,0 +1,17 @@
+@layer components {
+  .ty-title {
+    @apply text-xl font-semibold leading-7;
+  }
+
+  .ty-body {
+    @apply text-sm leading-6;
+  }
+
+  .ty-input {
+    @apply text-sm leading-5;
+  }
+
+  .ty-desc {
+    @apply text-xs text-gray-500 leading-5;
+  }
+}
